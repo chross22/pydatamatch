@@ -113,3 +113,134 @@ def test_prefix_match_with_exact_tiebreak():
     out = standardize_time_columns(dat, ["YEAR", "MONTH", "DAY"])
     assert {"YEAR", "MONTH", "DAY", "day_night"} <= set(out.columns)
     assert out["DAY"].iloc[0] == 2
+
+
+def test_yearly_matching_matches():
+    source = pd.concat(
+        [grid(2015, 6, [1.0, 2.0, 3.0, 4.0]), grid(2016, 6, [5.0, 6.0, 7.0, 8.0])],
+        ignore_index=True,
+    )
+    dat = pd.DataFrame({"lon": [-70.0, -69.0], "lat": [42.0, 43.0], "year": [2015, 2016]})
+    out = match_data(dat, source, temporal_resolution="year")
+    assert out["SST"].tolist() == [1.0, 8.0]
+
+
+def test_exact_lon_lat_beat_an_x_prefixed_column():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    # x_id starts with "x" and YEAR with "y"; neither is a coordinate.
+    dat = pd.DataFrame({
+        "x_id": [7], "lon": [-69.9], "lat": [42.1], "year": [2015], "month": [1],
+    })
+    assert match_data(dat, source)["SST"].iloc[0] == 1.0
+
+
+def test_prefix_coordinates_never_take_a_time_column():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    dat = pd.DataFrame({
+        "x_id": [7], "lon_dd": [-69.9], "lat_dd": [42.1], "year": [2015], "month": [1],
+    })
+    assert match_data(dat, source)["SST"].iloc[0] == 1.0
+
+
+def test_missing_coordinate_gives_nan_not_an_error():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    dat = pd.DataFrame({
+        "lon": [np.nan, -69.0], "lat": [42.0, 43.0], "year": [2015, 2015], "month": [1, 1],
+    })
+    with pytest.warns(UserWarning, match="1 row"):
+        out = match_data(dat, source)
+    assert np.isnan(out["SST"].iloc[0])
+    assert out["SST"].iloc[1] == 4.0
+
+
+def test_missing_time_value_gives_nan_and_warns():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    dat = pd.DataFrame({
+        "lon": [-70.0, -70.0], "lat": [42.0, 42.0], "year": [np.nan, 2015], "month": [1, 1],
+    })
+    with pytest.warns(UserWarning, match="1 row") as caught:
+        out = match_data(dat, source)
+    assert np.isnan(out["SST"].iloc[0])
+    assert out["SST"].iloc[1] == 1.0
+    assert not [w for w in caught if "period" in str(w.message)]
+
+
+def test_non_numeric_source_column_keeps_its_values(recwarn):
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0]).assign(flag=["a", "b", "c", "d"])
+    source.attrs["step"] = "month"
+    dat = pd.DataFrame({"lon": [-69.0], "lat": [43.0], "year": [2015], "month": [1]})
+    out = match_data(dat, source)
+    assert out["flag"].tolist() == ["d"]
+    assert not [w for w in recwarn if "incompatible dtype" in str(w.message)]
+
+
+def test_source_time_columns_in_lowercase():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0]).rename(
+        columns={"YEAR": "year", "MONTH": "month"}
+    )
+    dat = pd.DataFrame({"lon": [-70.0], "lat": [42.0], "year": [2015], "month": [1]})
+    out = match_data(dat, source, temporal_resolution="month")
+    assert out["SST"].iloc[0] == 1.0
+    assert "month" not in out.columns.drop("MONTH")
+
+
+def test_leftover_time_column_never_taken_as_latitude():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    # No latitude at all: an error, not a match on (x_cm, year_utc).
+    dat = pd.DataFrame({
+        "x_cm": [1], "lon_dd": [-70.0], "YEAR": [2015], "year_utc": [2015], "month": [1],
+    })
+    with pytest.raises(ValueError, match="coordinate"):
+        match_data(dat, source)
+
+
+def one_period(xs, ys, values):
+    source = pd.DataFrame({"x": xs, "y": ys, "SST": values, "YEAR": 2015, "MONTH": 1})
+    source.attrs["step"] = "month"
+    return source
+
+
+def point(lon, lat):
+    return pd.DataFrame({"lon": [lon], "lat": [lat], "year": [2015], "month": [1]})
+
+
+def test_nearest_is_on_the_sphere_not_in_degrees():
+    # At 60N a degree of longitude is half a degree of latitude: (1.5, 60) is
+    # ~83 km away, (0, 61) ~111 km, though 1.5 degrees is more than 1.
+    source = one_period([1.5, 0.0], [60.0, 61.0], [1.0, 2.0])
+    assert match_data(point(0.0, 60.0), source)["SST"].iloc[0] == 1.0
+
+
+def test_nearest_across_the_antimeridian():
+    source = one_period([-179.9, 179.0], [0.0, 0.0], [1.0, 2.0])
+    assert match_data(point(179.9, 0.0), source)["SST"].iloc[0] == 1.0
+
+
+def test_longitudes_0_360_meet_minus_180_180():
+    source = one_period([-70.0, -60.0], [42.0, 42.0], [1.0, 2.0])
+    assert match_data(point(290.0, 42.0), source)["SST"].iloc[0] == 1.0
+
+
+def test_max_distance_leaves_far_rows_unmatched():
+    source = one_period([-70.0], [42.0], [1.0])
+    dat = pd.concat([point(-70.1, 42.0), point(-60.0, 42.0)], ignore_index=True)
+    with pytest.warns(UserWarning, match="1 row.*50 km"):
+        out = match_data(dat, source, max_distance_km=50)
+    assert out["SST"].iloc[0] == 1.0
+    assert np.isnan(out["SST"].iloc[1])
+
+
+def test_max_distance_must_be_positive():
+    with pytest.raises(ValueError, match="positive"):
+        match_data(point(0.0, 0.0), one_period([0.0], [0.0], [1.0]), max_distance_km=0)
+
+
+def test_projected_coordinates_refused():
+    source = one_period([500000.0], [4650000.0], [1.0])
+    with pytest.raises(ValueError, match="not latitude in degrees"):
+        match_data(point(-70.0, 42.0), source)

@@ -53,7 +53,7 @@ columns. `pydatamatch.copernicus_variables()` lists the catalog: physics
 colour (`CHL`, `PP`, `DIATO`, `DINO`), biogeochemistry (`NO3`, `PO4`, `O2`,
 `PH`, `CHL_MODEL`, `NPP_MODEL`) and wind (`WSPD`, `UWND`, `VWND`, `TAUX`,
 `TAUY`, `TAU`). Raw Copernicus codes pass through for anything the catalog
-does not cover, with `product_id`/`dataset_id` given explicitly.
+does not cover, with `dataset_id` given explicitly.
 
 Because the catalog knows which product and dataset holds each variable,
 those identifiers can usually be omitted. Variables from different datasets
@@ -85,14 +85,22 @@ anything is fetched.
 Every time step is one NetCDF file in the cache (`~/.cache/pydatamatch`, or
 `$PYDATAMATCH_CACHE`). Re-running a call downloads only what is missing, and
 a partially failed fetch keeps its successes — the error names each failed
-step, and re-running retries only those.
+step, and re-running retries only those. Each file is written under a
+temporary name and renamed into place when complete, so an interrupted run
+never leaves a truncated file in the cache.
 
 ## Matching guarantees
 
 `match_data` preserves the contract of the R original:
 
 - **One row out per row in, in the same order.** A period the source does not
-  cover gives NaN and a warning naming the periods, never a dropped row.
+  cover, or a row with a missing coordinate or time, gives NaN and a warning,
+  never a dropped row or a failed match.
+- **Nearest is measured on the sphere.** Coordinates are longitude/latitude in
+  degrees, so distance shrinks with latitude as it should, and 0–360 and
+  ±180 longitudes meet across the antimeridian. Pass `max_distance_km` to
+  leave rows with no source point that close as NaN rather than taking the
+  value of a cell however far away (a point on land, or outside the box).
 - **Your columns are never overwritten.** A source column colliding with one
   of yours is suffixed `.matched`.
 - **Provenance travels with the values.** Each joined column gets a

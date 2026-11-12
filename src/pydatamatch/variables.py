@@ -179,8 +179,8 @@ def infer_dataset(names, frequency: str = "monthly") -> tuple[str, str]:
     unknown = [n for n in names if n not in COPERNICUS_VARIABLES]
     if unknown:
         raise ValueError(
-            f"Not in the catalog: {', '.join(unknown)}. Pass product_id and "
-            "dataset_id explicitly to fetch raw Copernicus codes."
+            f"Not in the catalog: {', '.join(unknown)}. Pass `dataset_id` "
+            "explicitly to fetch raw Copernicus codes."
         )
 
     pairs = set()
