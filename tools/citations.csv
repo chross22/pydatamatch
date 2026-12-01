@@ -1,0 +1,11 @@
+key,doi,url,first_author,year,title,container,volume,pages,checks,note
+europeanunioncopernicusmarineservice2018,10.48670/moi-00021,,European Union-Copernicus Marine Service,2018,Global Ocean Physics Reanalysis,Mercator Ocean International,,,crossref,
+europeanunioncopernicusmarineservice2018b,10.48670/moi-00019,,European Union-Copernicus Marine Service,2018,Global ocean biogeochemistry hindcast,Mercator Ocean International,,,crossref,
+europeanunioncopernicusmarineservice2022,10.48670/moi-00281,,European Union-Copernicus Marine Service,2022,"Global Ocean Colour (Copernicus-GlobColour), Bio-Geo-Chemical, L4 (monthly and interpolated) from Satellite Observations (1997-ongoing)",Mercator Ocean International,,,crossref,
+europeanunioncopernicusmarineservice2020,10.48670/moi-00181,,European Union-Copernicus Marine Service,2020,Global Ocean Monthly Mean Sea Surface Wind and Stress from Scatterometer and Model,Mercator Ocean International,,,crossref,
+datamarinecopernicuseub,,https://data.marine.copernicus.eu/register,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+datamarinecopernicuseuc,,https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+datamarinecopernicuseud,,https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+datamarinecopernicuseue,,https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_BGC_001_029/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+helpmarinecopernicuseu,,https://help.marine.copernicus.eu/en/articles/4444611-how-to-cite-copernicus-marine-products-and-services,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+toolboxdocsmarinecopernicuseu,,https://toolbox-docs.marine.copernicus.eu/,,,,,,,url,Generated from a scanned URL - fill in the fields by hand

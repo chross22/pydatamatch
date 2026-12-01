@@ -149,6 +149,18 @@ def copernicus_variables() -> dict[str, Variable]:
     return dict(COPERNICUS_VARIABLES)
 
 
+def product_url(product_id: str) -> str:
+    """The Copernicus Marine product page for a product identifier.
+
+    Where to check a product's coverage, resolution, revision history, and
+    citation. Dataset identifiers change from time to time, and this is the
+    page that says what the current one is. ``access_copernicus`` records
+    the product in ``df.attrs["product"]``; the README's "What to cite"
+    section gives each product's DOI.
+    """
+    return f"https://data.marine.copernicus.eu/product/{product_id}/description"
+
+
 def resolve_variables(names) -> tuple[list[str], list[str]]:
     """Resolve requested names into (codes to send, column names to return).
 

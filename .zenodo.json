@@ -1,0 +1,37 @@
+{
+  "title": "pydatamatch: Fetch Copernicus Marine Data and Match It in Space and Time",
+  "description": "<p>Downloads ocean and atmosphere data from the Copernicus Marine Service and joins it to point data in space and time, at the downloaded data's own resolution. The join is a general spatiotemporal nearest-feature match on the sphere, so either side may be species observations, survey stations, tag positions, or another gridded product.</p><p>The Python counterpart of the R package datamatch, sharing its variable names: a covariate requested as 'SST' arrives in a column called SST in either language, and which source produced each value is recorded on the result. The Copernicus catalog covers global reanalysis physics and biogeochemistry, satellite ocean colour, and surface wind and stress. Downloads are cached per time step, so a re-run fetches only what is missing.</p><p>The data products a given run fetches carry their own citations, which are separate from this one and also required.</p>",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Ross, Camille",
+      "affiliation": "University of Maine",
+      "orcid": "0000-0002-1428-2294"
+    }
+  ],
+  "keywords": [
+    "Python",
+    "oceanography",
+    "marine ecology",
+    "spatiotemporal matching",
+    "environmental covariates",
+    "Copernicus Marine Service",
+    "ocean colour",
+    "satellite remote sensing",
+    "species distribution modelling"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/chross22/pydatamatch",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/chross22/datamatch",
+      "relation": "isVariantFormOf",
+      "scheme": "url"
+    }
+  ]
+}

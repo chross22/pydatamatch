@@ -1,17 +1,28 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "pydatamatch"
-version = "0.1.0"
-description = "Match point observations to ocean model and satellite fields in space and time, starting with Copernicus Marine"
+dynamic = ["version"]
+description = "Fetch Copernicus Marine data and match it to observations in space and time: the Python counterpart of the R package datamatch"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [
   { name = "Camille Ross", email = "camille.ross@maine.edu" },
 ]
 requires-python = ">=3.10"
+keywords = [
+  "oceanography",
+  "marine ecology",
+  "spatiotemporal matching",
+  "environmental covariates",
+  "Copernicus Marine Service",
+  "ocean colour",
+  "satellite remote sensing",
+  "species distribution modelling",
+]
 dependencies = [
   "copernicusmarine>=2.0",
   "xarray>=2023.1",
@@ -23,7 +34,14 @@ dependencies = [
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Oceanography",
 ]
 
@@ -32,6 +50,13 @@ dev = ["pytest>=7"]
 
 [project.urls]
 Repository = "https://github.com/chross22/pydatamatch"
+Issues = "https://github.com/chross22/pydatamatch/issues"
+Changelog = "https://github.com/chross22/pydatamatch/blob/main/NEWS.md"
+"R package" = "https://github.com/chross22/datamatch"
+
+# The version is written once, in the package, and read from there.
+[tool.hatch.version]
+path = "src/pydatamatch/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pydatamatch"]

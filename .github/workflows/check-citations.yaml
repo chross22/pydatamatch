@@ -1,0 +1,27 @@
+name: check-citations
+
+# Calls the shared citation engine in chross22/distsamp. Registry lives in
+# tools/citations.csv; anything repo-specific in tools/citation-hooks.R.
+#
+# Quarterly, not monthly: DOIs are retired on the timescale of dataset
+# releases, and a check people learn to ignore is worse than no check.
+
+on:
+  schedule:
+    - cron: '0 7 1 1,4,7,10 *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/**'
+      - 'src/**'
+      - 'README.md'
+      - 'NEWS.md'
+      - 'CITATION.cff'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  citations:
+    uses: chross22/distsamp/.github/workflows/citation-check-reusable.yaml@main

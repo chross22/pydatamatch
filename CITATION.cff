@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata below. The data
+  products a given run fetches carry their own citations, which are separate
+  and also required - see the "What to cite" section of the README.
+title: "pydatamatch: Fetch Copernicus Marine Data and Match It in Space and Time"
+type: software
+version: 0.2.0
+date-released: "2026-12-01"
+license: MIT
+repository-code: "https://github.com/chross22/pydatamatch"
+abstract: >-
+  Downloads ocean and atmosphere data from the Copernicus Marine Service and
+  joins it to point data in space and time, at the downloaded data's own
+  resolution. The Python counterpart of the R package datamatch, sharing its
+  variable names, so a covariate arrives in a column of the same name in
+  either language. The join is a general spatiotemporal nearest-feature match
+  on the sphere, so either side may be species observations, survey stations,
+  tag positions, or another gridded product, and which source produced each
+  value is recorded on the result. Downloads are cached per time step, so a
+  re-run fetches only what is missing.
+authors:
+  - family-names: Ross
+    given-names: Camille
+    email: camille.ross@maine.edu
+    orcid: "https://orcid.org/0000-0002-1428-2294"
+keywords:
+  - Python
+  - oceanography
+  - marine ecology
+  - spatiotemporal matching
+  - environmental covariates
+  - Copernicus Marine Service
+  - ocean colour
+  - satellite remote sensing
+  - species distribution modelling
+references:
+  - type: software
+    title: "datamatch: Fetch Ocean Data from Several Sources and Match It in Space and Time"
+    authors:
+      - family-names: Ross
+        given-names: Camille
+        orcid: "https://orcid.org/0000-0002-1428-2294"
+    repository-code: "https://github.com/chross22/datamatch"
+    url: "https://chross22.github.io/datamatch/"
+    license: MIT

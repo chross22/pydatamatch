@@ -33,7 +33,7 @@ name is an error naming the candidates.
 ## Installation
 
 ```bash
-pip install git+https://github.com/chross22/pydatamatch
+pip install git+https://github.com/chross22/pydatamatch@v0.2.0
 ```
 
 Some Copernicus datasets may require a (free) Copernicus Marine account;
@@ -110,11 +110,79 @@ never leaves a truncated file in the cache.
 
 ## Not yet ported
 
-Relative to the R package, this port does not yet have: the other accessors
-(ERDDAP, FVCOM, HYCOM, CCMP), hourly wind, forecast mode, derived bottom
-salinity (`BOTS`), bathymetry and climate indices, regridding/retiming, and
-gap filling. The Copernicus catalog, caching, date handling, and the
-spatiotemporal join are feature-equivalent.
+Relative to the R package, this port does not yet have: the other six
+accessors (FVCOM, HYCOM, NOAA CEFI, CCMP, NOAA ERDDAP, NASA OB.DAAC), hourly
+wind, forecast mode, derived bottom salinity (`BOTS`), bathymetry and climate
+indices, regridding/retiming, gap filling, plotting, and EML metadata. The
+Copernicus catalog, caching, date handling, and the spatiotemporal join are
+feature-equivalent, and the variable names are shared, so a covariate arrives
+in a column of the same name in either language.
+
+## Citing
+
+Everything pydatamatch returns comes from someone else's data, and the
+obligation to cite travels with the data rather than with this package.
+**Cite whichever products you actually used** — they are listed under
+[What to cite](#what-to-cite) below. `df.attrs["product"]` on what
+`access_copernicus()` returns names the product, and `<var>_source` on a
+matched table names the dataset behind each column.
+
+To cite pydatamatch itself, use GitHub's "Cite this repository" button, which
+reads [`CITATION.cff`](CITATION.cff), or:
+
+```bibtex
+@software{ross_pydatamatch,
+  author  = {Ross, Camille},
+  title   = {pydatamatch: Fetch Copernicus Marine Data and Match It in Space and Time},
+  year    = {2026},
+  version = {0.2.0},
+  url     = {https://github.com/chross22/pydatamatch}
+}
+```
+
+## References
+
+### Data sources
+
+#### What to cite
+
+[Copernicus asks for a specific
+form](https://help.marine.copernicus.eu/en/articles/4444611-how-to-cite-copernicus-marine-products-and-services),
+including the access date:
+
+> *Product Title*. E.U. Copernicus Marine Service Information (CMEMS). Marine
+> Data Store (MDS). DOI: 10.48670/moi-xxxxx (Accessed on DD MMM YYYY)
+
+| Product | `product_id` | Supplies | DOI |
+|---|---|---|---|
+| Global Ocean Physics Reanalysis (GLORYS12V1) | `GLOBAL_MULTIYEAR_PHY_001_030` | `SST`, `SSS`, `BOTT`, `UO`, `VO`, `SSH`, `MLD`, `SIC` | [10.48670/moi-00021](https://doi.org/10.48670/moi-00021) |
+| Global Ocean Biogeochemistry Hindcast | `GLOBAL_MULTIYEAR_BGC_001_029` | `CHL_MODEL`, `NPP_MODEL`, `NO3`, `PO4`, `O2`, `PH` | [10.48670/moi-00019](https://doi.org/10.48670/moi-00019) |
+| Global Ocean Colour (Copernicus-GlobColour) | `OCEANCOLOUR_GLO_BGC_L4_MY_009_104` | satellite `CHL`, `PP`, `DIATO`, `DINO` | [10.48670/moi-00281](https://doi.org/10.48670/moi-00281) |
+| Global Ocean Monthly Mean Sea Surface Wind and Stress | `WIND_GLO_PHY_CLIMATE_L4_MY_012_003` | `WSPD`, `UWND`, `VWND`, `TAUX`, `TAUY`, `TAU` | [10.48670/moi-00181](https://doi.org/10.48670/moi-00181) |
+
+The titles and DOIs are the ones datamatch cites, so a study using both
+packages cites each product once. `product_url()` gives each product's page,
+for coverage, revision history, and the current dataset identifiers:
+
+```python
+dm.product_url("GLOBAL_MULTIYEAR_PHY_001_030")
+# 'https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description'
+```
+
+Downloads go through the [Copernicus Marine
+Toolbox](https://toolbox-docs.marine.copernicus.eu/), which publishes no DOI
+of its own — cite the products.
+
+#### Keeping these current
+
+Data centres reissue a DOI when a record is superseded and retire the old one,
+so a reference that was correct when written stops resolving on its own. The
+registry in [`tools/citations.csv`](tools/citations.csv) holds every DOI and
+URL cited here, taken verbatim from datamatch's, and a quarterly
+[workflow](.github/workflows/check-citations.yaml) checks each one with the
+same engine datamatch uses, opening an issue rather than editing anything.
+`tests/test_metadata.py` checks that the registry, this README, and the
+package metadata agree.
 
 ## Development
 
@@ -124,3 +192,8 @@ pytest
 ```
 
 Tests are offline: nothing in the suite touches the Copernicus API.
+
+To release, bump `__version__` in `src/pydatamatch/__init__.py`, then
+`version` and `date-released` in `CITATION.cff`, the BibTeX and install line
+above, and add a section to [`NEWS.md`](NEWS.md); `tests/test_metadata.py`
+fails until they agree. Tag `vX.Y.Z` and publish a GitHub release.

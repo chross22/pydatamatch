@@ -15,7 +15,7 @@ Copernicus Marine Service accessor. The workflow is two calls:
 
 from .copernicus import access_copernicus
 from .match import match_data
-from .variables import copernicus_variables
+from .variables import copernicus_variables, product_url
 
-__all__ = ["access_copernicus", "match_data", "copernicus_variables"]
-__version__ = "0.1.0"
+__all__ = ["access_copernicus", "match_data", "copernicus_variables", "product_url"]
+__version__ = "0.2.0"
