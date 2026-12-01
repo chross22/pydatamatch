@@ -112,8 +112,13 @@ def match_data(
     ]
 
     # Give a source column that shares a name with one in `dat` an explicit
-    # ".matched" suffix, so nothing of dat's is overwritten or renamed.
-    collisions = [c for c in source_vars if c in dat.columns]
+    # ".matched" suffix, so nothing of dat's is overwritten or renamed. Its
+    # provenance column counts too: dat's own "<var>_source" is dat's.
+    records = record_source and provenance is not None
+    collisions = [
+        c for c in source_vars
+        if c in dat.columns or (records and f"{c}_source" in dat.columns)
+    ]
     if collisions:
         renames = {c: f"{c}.matched" for c in collisions}
         source = source.rename(columns=renames)
@@ -122,12 +127,13 @@ def match_data(
     out = dat.reset_index(drop=True)
     src = source.reset_index(drop=True)
 
-    # Group keys are normalised to tuples on both sides: grouping by a
-    # one-element list gives scalar keys, which would never equal the tuple
-    # form and leave every row of a yearly match unmatched.
+    # Group keys are normalised to tuples on both sides: a single key gives
+    # scalar keys, which would never equal the tuple form and leave every
+    # row of a yearly match unmatched.
+    by = _group_by(match_keys)
     src_groups = {
         _as_tuple(k): np.asarray(idx)
-        for k, idx in src.groupby(match_keys, sort=False).groups.items()
+        for k, idx in src.groupby(by, sort=False).groups.items()
     }
     src_xy = src[[src_x, src_y]].to_numpy(dtype=float)
     src_ok = np.isfinite(src_xy).all(axis=1)
@@ -146,7 +152,7 @@ def match_data(
     unmatched: list[str] = []
     too_far = 0
 
-    for period, rows_idx in out.groupby(match_keys, sort=False).groups.items():
+    for period, rows_idx in out.groupby(by, sort=False).groups.items():
         key = _as_tuple(period)
         if any(pd.isna(k) for k in key):
             continue  # reported with the incomplete rows below
@@ -192,7 +198,7 @@ def match_data(
             stacklevel=2,
         )
 
-    if record_source and provenance is not None:
+    if records:
         for v in source_vars:
             out[f"{v}_source"] = provenance
 
@@ -218,6 +224,14 @@ def detect_temporal_resolution(source: pd.DataFrame) -> str:
     if recorded in _RESOLUTION_KEYS:
         return recorded
 
+    # Time columns are recognised whatever their case, as when matching: a
+    # lowercase "day" overlooked here would make daily data look monthly,
+    # and every row would take the first day of its month.
+    source = source.rename(columns={
+        c: c.upper() for c in source.columns
+        if isinstance(c, str) and c.upper() in ("YEAR", "MONTH", "DAY")
+        and c.upper() not in source.columns
+    })
     have = [c for c in ("YEAR", "MONTH", "DAY") if c in source.columns]
     times = source[have].drop_duplicates()
     if {"YEAR", "MONTH", "DAY"} <= set(have):
@@ -256,6 +270,11 @@ def _unit_vectors(xy: np.ndarray) -> np.ndarray:
 
 def _chord_to_km(chord: np.ndarray) -> np.ndarray:
     return 2 * _EARTH_RADIUS_KM * np.arcsin(np.clip(chord / 2, 0, 1))
+
+
+def _group_by(keys):
+    """A single key by name, so pandas gives scalar group keys in every version."""
+    return keys[0] if len(keys) == 1 else keys
 
 
 def _as_tuple(key) -> tuple:
@@ -308,8 +327,9 @@ def _coordinate_columns(df: pd.DataFrame, name: str) -> tuple[str, str]:
     """Find the longitude and latitude columns of one side of a match."""
     cols = {c.lower(): c for c in df.columns}
     # Exact names first, so lon/lat are never passed over for some other
-    # column that merely starts with "x".
-    for x_key, y_key in (("x", "y"), ("lon", "lat"), ("longitude", "latitude")):
+    # column that merely starts with "x". Named geographic columns come
+    # before x/y, which in a table that has both are often projected.
+    for x_key, y_key in (("lon", "lat"), ("longitude", "latitude"), ("x", "y")):
         if x_key in cols and y_key in cols:
             return cols[x_key], cols[y_key]
     # Then prefixes, never on a time column: "YEAR", "year_utc" and

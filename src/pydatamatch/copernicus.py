@@ -18,6 +18,7 @@ import re
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 import pandas as pd
 
 from ._cache import cache_file
@@ -131,10 +132,13 @@ def access_copernicus(
                 "exact dates to fetch."
             )
         frequency = frequency or "monthly"
-        years = [years] if isinstance(years, int) else list(years)
-        months = [months] if isinstance(months, int) else list(months)
+        years = [int(y) for y in np.atleast_1d(years)]
+        months = [int(m) for m in np.atleast_1d(months)]
         if not years or not months:
             raise ValueError("`years` and `months` must each name at least one value.")
+        bad_months = [m for m in months if not 1 <= m <= 12]
+        if bad_months:
+            raise ValueError(f"`months` must be 1-12; got {bad_months}.")
 
     # A variable named twice is fetched and returned once.
     variables = list(dict.fromkeys(variables))

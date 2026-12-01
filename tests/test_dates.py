@@ -42,3 +42,20 @@ def test_forecast_horizon_allows_near_future():
     beyond = dt.date.today() + dt.timedelta(days=30)
     with pytest.raises(ValueError):
         stop_if_future([beyond], "Copernicus", ahead=10)
+
+
+def test_numpy_and_pandas_dates_accepted():
+    import numpy as np
+    import pandas as pd
+
+    stamps = pd.to_datetime(["2015-06-01", "2015-06-02"])
+    assert parse_dates(stamps.values) == [dt.date(2015, 6, 1), dt.date(2015, 6, 2)]
+    assert parse_dates(np.datetime64("2015-06-01")) == [dt.date(2015, 6, 1)]
+    assert parse_dates(np.int64(20150601)) == [dt.date(2015, 6, 1)]
+
+
+def test_missing_date_is_reported_not_a_type_error():
+    import pandas as pd
+
+    with pytest.raises(ValueError, match="NaT"):
+        parse_dates([dt.date(2015, 6, 1), pd.NaT])

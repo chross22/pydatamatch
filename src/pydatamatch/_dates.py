@@ -12,6 +12,9 @@ from __future__ import annotations
 import datetime as _dt
 from collections.abc import Iterable
 
+import numpy as np
+import pandas as pd
+
 DateLike = "str | int | _dt.date | _dt.datetime"
 
 
@@ -24,7 +27,7 @@ def parse_dates(dates) -> list[_dt.date]:
     than were asked for and saying nothing leaves the gap to be found much
     later as a missing row.
     """
-    if isinstance(dates, (str, int, _dt.date)):
+    if isinstance(dates, (str, int, np.integer, _dt.date, np.datetime64)):
         dates = [dates]
     dates = list(dates)
     if len(dates) == 0:
@@ -33,6 +36,13 @@ def parse_dates(dates) -> list[_dt.date]:
     parsed: list[_dt.date] = []
     bad: list[str] = []
     for d in dates:
+        # A missing date is reported, not compared: NaT is a datetime and
+        # would otherwise fail the sort with an unrelated TypeError.
+        if d is None or (not isinstance(d, str) and pd.isna(d)):
+            bad.append(str(d))
+            continue
+        if isinstance(d, np.datetime64):
+            d = pd.Timestamp(d)
         if isinstance(d, _dt.datetime):
             parsed.append(d.date())
             continue

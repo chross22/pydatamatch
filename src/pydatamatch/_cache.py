@@ -14,12 +14,15 @@ from pathlib import Path
 
 
 def cache_dir() -> Path:
-    root = os.environ.get("PYDATAMATCH_CACHE")
-    if root is None:
-        root = Path.home() / ".cache" / "pydatamatch"
+    # An empty variable counts as unset, not as the working directory.
+    root = os.environ.get("PYDATAMATCH_CACHE") or Path.home() / ".cache" / "pydatamatch"
     path = Path(root)
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def _plain(value):
+    return value.item() if hasattr(value, "item") else value
 
 
 def cache_file(dataset_id: str, time, codes, bounding_box: dict, depth) -> Path:
@@ -29,7 +32,10 @@ def cache_file(dataset_id: str, time, codes, bounding_box: dict, depth) -> Path:
     keep it a filename) because a different subset of the same dataset and
     day is a different file.
     """
-    key = repr((sorted(codes), sorted(bounding_box.items()), tuple(depth)))
+    # numpy scalars are unwrapped first: repr(np.float64(-70.0)) differs from
+    # repr(-70.0), and the same box must name the same file.
+    box = sorted((k, _plain(v)) for k, v in bounding_box.items())
+    key = repr((sorted(codes), box, tuple(_plain(d) for d in depth)))
     digest = hashlib.sha1(key.encode()).hexdigest()[:12]
     stamp = time.strftime("%Y%m%d")
     return cache_dir() / f"{dataset_id}_{stamp}_{digest}.nc"

@@ -244,3 +244,34 @@ def test_projected_coordinates_refused():
     source = one_period([500000.0], [4650000.0], [1.0])
     with pytest.raises(ValueError, match="not latitude in degrees"):
         match_data(point(-70.0, 42.0), source)
+
+
+def test_auto_detects_daily_from_lowercase_time_columns():
+    source = pd.DataFrame({
+        "x": 0.0, "y": 0.0, "SST": [1.0, 2.0], "year": 2015, "month": 6, "day": [1, 2],
+    })
+    dat = pd.DataFrame({"lon": [0.0], "lat": [0.0], "year": [2015], "month": [6], "day": [2]})
+    assert match_data(dat, source)["SST"].iloc[0] == 2.0
+
+
+def test_dats_own_source_column_never_overwritten():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    source.attrs["source"] = "copernicus:ds"
+    dat = pd.DataFrame({
+        "lon": [-70.0], "lat": [42.0], "year": [2015], "month": [1], "SST_source": ["mine"],
+    })
+    out = match_data(dat, source)
+    assert out["SST_source"].iloc[0] == "mine"
+    assert out["SST.matched"].iloc[0] == 1.0
+    assert out["SST.matched_source"].iloc[0] == "copernicus:ds"
+
+
+def test_lon_lat_preferred_over_projected_x_y():
+    source = grid(2015, 1, [1.0, 2.0, 3.0, 4.0])
+    source.attrs["step"] = "month"
+    dat = pd.DataFrame({
+        "x": [500000.0], "y": [4650000.0], "lon": [-69.0], "lat": [43.0],
+        "year": [2015], "month": [1],
+    })
+    assert match_data(dat, source)["SST"].iloc[0] == 4.0
